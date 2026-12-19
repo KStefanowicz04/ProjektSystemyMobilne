@@ -12,6 +12,9 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import org.json.JSONObject
 import org.opencv.android.OpenCVLoader
 import org.opencv.android.Utils
@@ -60,6 +63,7 @@ class MainActivity : Activity(), SensorEventListener {
         val loadButton = Button(this).apply {
             text = "Wczytaj losowy obrazek"
             setOnClickListener { loadRandomImage() }
+            paddingBottom
         }
 
         val layout = LinearLayout(this).apply {
@@ -77,8 +81,20 @@ class MainActivity : Activity(), SensorEventListener {
                 )
             )
             addView(loadButton)
+
         }
         setContentView(layout)
+
+        ViewCompat.setOnApplyWindowInsetsListener(layout) {view, insets ->
+            val bottomInset = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+
+            view.setPadding(
+                layout.paddingLeft, layout.paddingTop,
+                layout.paddingRight, layout.paddingBottom + bottomInset
+            )
+            insets
+        }
+        ViewCompat.requestApplyInsets(layout)
 
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         if (!OpenCVLoader.initLocal()) {
@@ -238,7 +254,7 @@ class MainActivity : Activity(), SensorEventListener {
         val now = System.currentTimeMillis()
 
         // Wykryto ruch
-        if (acceleration > 10f && now - lastShakeAt > 1200 && !processing) {
+        if (acceleration > 12f && now - lastShakeAt > 1200 && !processing) {
             lastShakeAt = now
 
             // Jęsli wykryto twarz, przełączenie na oryginalny obrazek
